@@ -63,7 +63,7 @@ Support: **Lucid Design Lab** — contact: **lucidmonitor@gmail.com**
         """Check if directory contains project indicators."""
         indicators = [
             "build_windows.bat", "build.sh", "Makefile", 
-            "pyproject.toml", "setup.py", "package.json"
+            "pyproject.toml", "setup.py", "package.json", "requirements.txt"
         ]
         
         # Check for build scripts or package files
@@ -75,6 +75,10 @@ Support: **Lucid Design Lab** — contact: **lucidmonitor@gmail.com**
         for subdir in ["src", "app"]:
             if (path / subdir).is_dir() and (path / "README.md").exists():
                 return True
+        
+        # Check for Python projects with server.py or main.py
+        if (path / "server.py").exists() or (path / "main.py").exists():
+            return True
                 
         return False
 
