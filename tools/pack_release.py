@@ -426,6 +426,25 @@ Support: **Lucid Design Lab** — contact: **lucidmonitor@gmail.com**
         self.generate_checksums(zip_files)
         self.generate_report(zip_files, projects_info)
 
+        # Create a comprehensive workspace ZIP
+        print("\n--- Creating comprehensive workspace ZIP ---")
+        workspace_zip_path, workspace_zip_size = self.create_workspace_zip()
+        zip_files.append((workspace_zip_path, workspace_zip_size))
+        
+        # Regenerate checksums with workspace ZIP
+        self.generate_checksums(zip_files)
+        
+        # Add workspace to projects info
+        projects_info.append({
+            'name': 'Complete-Workspace',
+            'path': '/',
+            'version': '1.0',
+            'build_success': True
+        })
+        
+        # Regenerate report with workspace ZIP
+        self.generate_report(zip_files, projects_info)
+
         # Final output
         print(f"\n=== RELEASE COMPLETE ===")
         print(f"Created {len(zip_files)} ZIP files in {self.release_dir}")
