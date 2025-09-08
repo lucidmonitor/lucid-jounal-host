@@ -313,6 +313,48 @@ Support: **Lucid Design Lab** — contact: **lucidmonitor@gmail.com**
         zip_size = zip_path.stat().st_size
         return zip_path, zip_size
 
+    def create_workspace_zip(self) -> Tuple[Path, int]:
+        """Create comprehensive workspace ZIP with all projects."""
+        zip_name = "Complete-Workspace_v1.0.zip"
+        zip_path = self.release_dir / zip_name
+        
+        # Exclusion patterns for workspace ZIP
+        exclude_patterns = [
+            'node_modules', '.git', '.pytest_cache', '__pycache__', 
+            '.venv', '*.log', 'release', '.emergent', 'build', 'dist'
+        ]
+
+        print(f"Creating comprehensive workspace ZIP: {zip_name}")
+        
+        with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
+            for root, dirs, files in os.walk(self.workspace_root):
+                # Filter out excluded directories
+                dirs[:] = [d for d in dirs if not any(
+                    d == pattern.strip('*') or d.startswith(pattern.strip('*'))
+                    for pattern in exclude_patterns
+                )]
+                
+                for file in files:
+                    # Skip excluded files
+                    if any(
+                        file == pattern.strip('*') or 
+                        file.endswith(pattern.strip('*')) or
+                        pattern.strip('*') in file
+                        for pattern in exclude_patterns
+                    ):
+                        continue
+                        
+                    file_path = Path(root) / file
+                    try:
+                        arcname = file_path.relative_to(self.workspace_root)
+                        zipf.write(file_path, arcname)
+                    except ValueError:
+                        # Skip files outside workspace root
+                        continue
+
+        zip_size = zip_path.stat().st_size
+        return zip_path, zip_size
+
     def calculate_sha256(self, file_path: Path) -> str:
         """Calculate SHA256 hash of file."""
         sha256_hash = hashlib.sha256()
