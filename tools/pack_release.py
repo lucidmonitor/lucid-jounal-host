@@ -248,6 +248,30 @@ Support: **Lucid Design Lab** — contact: **lucidmonitor@gmail.com**
                 print(f"Node.js build error for {project_path.name}: {e}")
                 return False
 
+        # Check for Python project with requirements.txt
+        requirements_txt = project_path / "requirements.txt"
+        if requirements_txt.exists():
+            print(f"Building Python project {project_path.name}")
+            try:
+                # Install requirements if they exist
+                result = subprocess.run(
+                    f"pip install -r {requirements_txt}",
+                    shell=True, cwd=project_path,
+                    capture_output=True, text=True, timeout=300
+                )
+                if result.returncode == 0:
+                    print(f"Requirements installed successfully for {project_path.name}")
+                    return True
+                else:
+                    print(f"Requirements installation failed for {project_path.name}: {result.stderr}")
+                    return False
+            except subprocess.TimeoutExpired:
+                print(f"Requirements installation timeout for {project_path.name}")
+                return False
+            except Exception as e:
+                print(f"Requirements installation error for {project_path.name}: {e}")
+                return False
+
         return False
 
     def create_zip(self, project_path: Path, version: str) -> Tuple[Path, int]:
